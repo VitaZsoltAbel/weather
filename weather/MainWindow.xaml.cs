@@ -12,7 +12,9 @@ namespace weather
 {
     public partial class MainWindow : Window
     {
-        string hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m&daily=temperature_2m_min,temperature_2m_max&forecast_days=7&timezone=Europe%2FBudapest";
+
+        string hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m,precipitation,precipitation_probability&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=Europe%2FBudapest";
+
 
         hetnapos adatok;
         List<int> orak = new List<int>();
@@ -67,6 +69,11 @@ namespace weather
             minimum.Text = adatok.daily.temperature_2m_min[index] + " °C";
             maximum.Text = adatok.daily.temperature_2m_max[index] + " °C";
 
+            csapadek.Text = adatok.daily.precipitation_sum[index].ToString("0.0") + " mm";
+
+            csapadekEsely.Text = adatok.daily.precipitation_probability_max[index] + " %";
+
+
             ora.Items.Clear();
             orak.Clear();
 
@@ -98,6 +105,14 @@ namespace weather
             double homerseklet = adatok.hourly.temperature_2m[index];
 
             fok.Content = homerseklet.ToString("0.0") + " °C";
+
+
+            double mennyiseg = adatok.hourly.precipitation[index];
+            double esely = adatok.hourly.precipitation_probability[index];
+
+            orankentiCsapadek.Text = mennyiseg.ToString("0.0") + " mm";
+            orankentiEsely.Text = esely + " %";
+
         }
     }
 }

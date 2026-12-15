@@ -16,6 +16,8 @@ namespace weather.Models
     {
         public List<string> time { get; set; }
         public List<double> temperature_2m { get; set; }
+        public List<double> precipitation { get; set; }
+        public List<double> precipitation_probability { get; set; }
     }
 
     public class Daily
@@ -23,5 +25,7 @@ namespace weather.Models
         public List<string> time { get; set; }
         public List<double> temperature_2m_min { get; set; }
         public List<double> temperature_2m_max { get; set; }
+        public List<double> precipitation_sum { get; set; }
+        public List<double> precipitation_probability_max { get; set; }
     }
 }
