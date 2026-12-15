@@ -7,15 +7,20 @@ using weather.Models;
 
 namespace weather.service
 {
-  
-        public static class HetnaposService
+    public static class HetnaposService
+    {
+        public static HttpClient client = new HttpClient();
+
+        public static async Task<hetnapos> GetHetnapos(string url)
         {
-            public static HttpClient client = new HttpClient();
-            public static async hetnapos GetHetnapos(String url)
+            var data = await client.GetFromJsonAsync<hetnapos>(url);
+
+            if (data == null)
             {
-                var data = await client.GetFromJsonAsync<hetnapos>(url);
-                return data;
+                throw new Exception("Nem sikerült lekérni az időjárási adatokat!");
             }
+
+            return data;
         }
     }
-
+}

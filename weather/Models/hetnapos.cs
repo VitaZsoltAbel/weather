@@ -9,16 +9,19 @@ namespace weather.Models
     public class hetnapos
     {
         public Hourly hourly { get; set; }
-
-        public hetnapos(Hourly hourly)
-        {
-            this.hourly = hourly;
-        }
+        public Daily daily { get; set; }
     }
 
     public class Hourly
     {
-        public List<String> time { get; set; }
-        public List<int> temperature_2m { get; set; }
+        public List<string> time { get; set; }
+        public List<double> temperature_2m { get; set; }
+    }
+
+    public class Daily
+    {
+        public List<string> time { get; set; }
+        public List<double> temperature_2m_min { get; set; }
+        public List<double> temperature_2m_max { get; set; }
     }
 }

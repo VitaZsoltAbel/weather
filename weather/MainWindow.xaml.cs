@@ -1,36 +1,103 @@
-﻿using System.Net.Http;
-using System.Text;
+﻿
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using weather.Models;
-using System.Net.Http;
-using System.Net.Http.Json;
+using weather.service;
 
 namespace weather
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        HttpClient client = new HttpClient();
-        String hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m";
+        string hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m&daily=temperature_2m_min,temperature_2m_max&forecast_days=7&timezone=Europe%2FBudapest";
+
+        hetnapos adatok;
+        List<int> orak = new List<int>();
+
         public MainWindow()
         {
             InitializeComponent();
             LoadOpenMeteo();
         }
+
         private async void LoadOpenMeteo()
         {
-            var data = await client.GetFromJsonAsync<hetnapos>(hetnapos_url);
-            MessageBox.Show("Hajnali hő:" + data.hourly.temperature_2m[0]);
+            try
+            {
+                statusz.Text = "Adatok betöltése...";
+
+                adatok = await HetnaposService.GetHetnapos(hetnapos_url);
+
+                nap.Items.Clear();
+
+                foreach (string datum in adatok.daily.time)
+                {
+                    DateTime napDatum = DateTime.Parse(datum);
+
+                    nap.Items.Add(napDatum.ToString("yyyy. MM. dd."));
+                }
+
+                nap.SelectedIndex = 0;
+
+                statusz.Text = "Adatok sikeresen betöltve!";
+            }
+            catch (Exception ex)
+            {
+                statusz.Text = "Hiba történt az adatok betöltésekor!";
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void nap_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (adatok == null || nap.SelectedIndex < 0)
+                return;
+
+            int index = nap.SelectedIndex;
+
+            string datum = adatok.daily.time[index];
+
+            DateTime napDatum = DateTime.Parse(datum);
+
+            kivalasztottNap.Text = napDatum.ToString("yyyy. MMMM dd.");
+
+            minimum.Text = adatok.daily.temperature_2m_min[index] + " °C";
+            maximum.Text = adatok.daily.temperature_2m_max[index] + " °C";
+
+            ora.Items.Clear();
+            orak.Clear();
+
+            for (int i = 0; i < adatok.hourly.time.Count; i++)
+            {
+                if (adatok.hourly.time[i].StartsWith(datum))
+                {
+                    DateTime idopont = DateTime.Parse(
+                        adatok.hourly.time[i],
+                        CultureInfo.InvariantCulture
+                    );
+
+                    ora.Items.Add(idopont.ToString("HH:mm"));
+                    orak.Add(i);
+                }
+            }
+
+            if (ora.Items.Count > 0)
+                ora.SelectedIndex = 0;
+        }
+
+        private void ora_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (adatok == null || ora.SelectedIndex < 0)
+                return;
+
+            int index = orak[ora.SelectedIndex];
+
+            double homerseklet = adatok.hourly.temperature_2m[index];
+
+            fok.Content = homerseklet.ToString("0.0") + " °C";
         }
     }
 }
