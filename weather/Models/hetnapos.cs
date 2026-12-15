@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Net.Http;
+using System.Net.Http.Json;
 
-namespace weather
+namespace weather.Models
 {
     public class hetnapos
     {
